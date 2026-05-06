@@ -1,0 +1,140 @@
+<% layout("/layouts/boilerplate") %>
+    <div class="container mt-4"> <!-- ✅ ADD THIS -->
+
+        <style>
+            .filters {
+                margin-top: 1rem;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+            }
+
+            .filter {
+                text-align: center;
+                margin-right: 2rem;
+                margin-top: 2rem;
+                opacity: 0.7;
+            }
+
+            .filter:hover {
+                opacity: 1;
+            }
+
+            .filter i {
+                font-size: 1.5rem;
+            }
+
+            .filter p {
+                font-size: 0.9rem;
+            }
+         
+           .tax-info {
+               display: none;
+            }
+
+            .tax-toggle {
+                border: 1px solid black;
+                border-radius: 1rem;
+                height: 3rem;
+                padding: 1rem;
+                margin-left: 2rem;
+                display: flex;
+                align-items: center;
+            }
+
+        </style>
+        <div class="filters">
+            <div class="filter">
+                <div> <i class="fa-solid fa-fire"></i></div>
+                <p> Trending</p>
+            </div>
+            <div class="filter">
+                <div> <i class="fa-solid fa-bed"></i></div>
+                <p>Rooms</p>
+            </div>
+            <div class="filter">
+                <div> <i class="fa-solid fa-mountain-city"></i></div>
+                <p>Iconic Cities</p>
+            </div>
+            <div class="filter">
+                <div> <i class="fa-solid fa-mountain"></i></div>
+                <p>Mountains</p>
+            </div>
+            <div class="filter">
+                <div> <i class="fa-brands fa-fort-awesome"></i></div>
+                <p> Castles</p>
+            </div>
+            <div class="filter">
+                <div> <i class="fa-solid fa-person-swimming"></i></div>
+                <p>Amazing pools</p>
+            </div>
+            <div class="filter">
+                <div> <i class="fa-solid fa-campground"></i></div>
+                <p>Camping</p>
+            </div>
+            <div class="filter">
+                <div> <i class="fa-solid fa-cow"></i></div>
+                <p>Farms</p>
+            </div>
+            <div class="filter">
+                <div> <i class="fa-brands fa-galactic-republic"></i></div>
+                <p>Arctic</p>
+            </div>
+             <div class="filter">
+                <div> <i class="fa-solid fa-igloo"></i></div>
+                <p>Domes</p>
+            </div>
+            <div class="filter">
+                <div><i class="fa-solid fa-sailboat"></i></div>
+                <p>Boats</p>
+            </div>
+
+            <div class="tax-toggle">
+                <div class="form-check form-switch">
+                    <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
+                    <label class="form-check-label" for="switchCheckDefault">Display total after Tax</label>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+            <% for(let listing of allListings) { %>
+                <div class="col mb-4">
+                    <div class="card h-100 w-100">
+                        <img src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb' %>"
+                            class="card-img-top" style="height: 250px; object-fit: cover;">
+
+                        <div class="card-body">
+                            <h5>
+                                <%= listing.title %>
+                            </h5>
+                            <p>
+                                ₹<%= listing.price %> / night  <i class="tax-info">+18% GST</i><br> 
+                                    <%= listing.location %>, <%= listing.country %>
+                            </p>
+                            <a href="/listings/<%= listing._id %>" class="btn btn-dark">
+                                View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <% } %>
+        </div>
+    </div>
+
+    <script>
+   let taxswitch = document.getElementById("switchCheckDefault");
+    taxswitch.addEventListener("click", () => {
+        let taxInfo = document.getElementsByClassName("tax-info");
+        for(info of taxInfo) {
+            if(info.style.display != "inline") {
+                info.style.display = "inline";
+            } else {
+                info.style.display = "none";
+            }
+        }
+    })
+
+    </script>
