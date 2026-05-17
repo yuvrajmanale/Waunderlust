@@ -5,10 +5,10 @@
         <%= listing.title %>
       </h3>
     </div>
-    <div class="card col-6 offset-3 show-card">
+    <div class="card col-6 offset-3 show-card listing-show-card">
       <img src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb' %>"
-        class="card-img-top show-img  mt-3" style="height: 270px; width: 100%; object-fit: cover" />
-      <div class="card-body">
+        class="card-img-top show-img listing-show-img mt-3" />
+      <div class="card-body listing-card-body">
         <p class="card-text">Owned by <i>
             <%= listing.owner.username %>
           </i></p>
