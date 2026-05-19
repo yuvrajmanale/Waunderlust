@@ -87,3 +87,10 @@ module.exports.isreviewAuthor = async (req, res, next) => {
 
   next();
 };
+
+module.exports.requireApiAuth = (req, res, next) => {
+  if (!req.isAuthenticated || !req.isAuthenticated()) {
+    return res.status(401).json({ message: "Authentication required." });
+  }
+  next();
+};

@@ -14,20 +14,24 @@ const MongoStore = require('connect-mongo').default;
 const flash = require("connect-flash");
 const passport = require("passport");
 const LocalStrategy = require("passport-local");
+const cors = require("cors");
 const User = require("./models/user.js");
-
 
 const listingsRouter = require("./routes/listing.js");
 const reviewsRouter = require("./routes/review.js");
 const usersRouter = require("./routes/user.js");
+const authApiRouter = require("./routes/api/auth.js");
+const bookingsApiRouter = require("./routes/api/bookings.js");
+const listingsApiRouter = require("./routes/api/listings.js");
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
 app.use(express.static(path.join(__dirname, "public")));
+app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173", credentials: true }));
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
-// app.use(express.json());
 
 
 const dbUrl = process.env.ATLASDB_URI;
@@ -117,6 +121,10 @@ app.use((req, res, next) => {
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/users", usersRouter);
+
+app.use("/api/auth", authApiRouter);
+app.use("/api/bookings", bookingsApiRouter);
+app.use("/api/listings", listingsApiRouter);
 
 app.use((req, res, next) => {
   next(new ExpressError(404, "page not found"));

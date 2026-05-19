@@ -18,18 +18,105 @@
         <p class="card-text"> &#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "Price not available"
             %>
         </p>
-        <!-- &#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "Price not available" %> <br /> -->
         <p class="card-text">
           <%= listing.location %>
         </p>
         <p class="card-text">
           <%= listing.country %>
         </p>
-        </p>
       </div>
     </div>
   </div>
   <br>
+
+  <div class="col-8 offset-3 mb-4 booking-card">
+    <% if (currUser) { %>
+      <h4>Book this stay</h4>
+      <form id="bookingForm" class="needs-validation">
+        <div class="mb-3">
+          <label for="checkIn" class="form-label">Check-in</label>
+          <input type="date" id="checkIn" name="checkIn" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <label for="checkOut" class="form-label">Check-out</label>
+          <input type="date" id="checkOut" name="checkOut" class="form-control" required />
+        </div>
+        <div class="mb-3">
+          <p class="card-text mb-1">Nightly price: &#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "0" %></p>
+          <p class="card-text">Total price: &#8377;<span id="bookingTotal">0</span></p>
+        </div>
+        <button type="submit" class="btn btn-primary">Book now</button>
+      </form>
+      <div id="bookingMessage" class="mt-3"></div>
+      <script>
+        (function () {
+          const price = <%= listing.price || 0 %>;
+          const checkIn = document.getElementById("checkIn");
+          const checkOut = document.getElementById("checkOut");
+          const totalOutput = document.getElementById("bookingTotal");
+          const message = document.getElementById("bookingMessage");
+          const form = document.getElementById("bookingForm");
+
+          const updateTotal = () => {
+            const inDate = new Date(checkIn.value);
+            const outDate = new Date(checkOut.value);
+            if (checkIn.value && checkOut.value && inDate < outDate) {
+              const nights = Math.round((outDate - inDate) / (1000 * 60 * 60 * 24));
+              totalOutput.textContent = nights * price;
+            } else {
+              totalOutput.textContent = "0";
+            }
+          };
+
+          checkIn.addEventListener("change", updateTotal);
+          checkOut.addEventListener("change", updateTotal);
+
+          form.addEventListener("submit", async function (event) {
+            event.preventDefault();
+            message.textContent = "";
+            const payload = {
+              listingId: "<%= listing._id %>",
+              checkIn: checkIn.value,
+              checkOut: checkOut.value,
+            };
+
+            if (new Date(payload.checkIn) >= new Date(payload.checkOut)) {
+              message.textContent = "Check-out must be after check-in.";
+              message.className = "alert alert-danger";
+              return;
+            }
+
+            try {
+              const response = await fetch("/api/bookings", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                },
+                body: JSON.stringify(payload),
+              });
+
+              const result = await response.json();
+              if (!response.ok) {
+                message.textContent = result.message || "Booking failed.";
+                message.className = "alert alert-danger";
+                return;
+              }
+              message.textContent = "Booking confirmed!";
+              message.className = "alert alert-success";
+            } catch (error) {
+              message.textContent = "Unable to submit booking.";
+              message.className = "alert alert-danger";
+            }
+          });
+        })();
+      </script>
+    <% } else { %>
+      <div class="alert alert-info">
+        <a href="/users/login" class="alert-link">Login</a> to book this stay.
+      </div>
+    <% } %>
+  </div>
+
   <!-- <% if(currUser && currUser._id.equals(listing.owner._id)) { %> -->
 
   <div class="btns mb-3 mt-2">
