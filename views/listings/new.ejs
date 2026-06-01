@@ -10,6 +10,14 @@
                     <div class="valid-feedback">Title looks good!</div>
                 </div>
                 <div class="mb-3">
+                    <label for="category" class="form-lable">Category</label>
+                    <select name="listing[category]" class="form-select" required>
+                        <% for (let option of categories) { %>
+                          <option value="<%= option.id %>" <%= listing.category === option.id ? 'selected' : '' %>><%= option.label %></option>
+                        <% } %>
+                    </select>
+                </div>
+                <div class="mb-3">
                     <label for="description" class="form-lable">Description</label>
                     <textarea name="listing[description]" type="text" class="form-control" required></textarea>
                     <div class="invalid-feedback"> please enter short description</div>

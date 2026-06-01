@@ -80,6 +80,16 @@
                 </div>
             </div>
 
+            <!-- Category -->
+            <div class="mb-3">
+                <label class="form-label">Category</label>
+                <select name="listing[category]" class="form-select" required>
+                    <% for (let option of categories) { %>
+                      <option value="<%= option.id %>" <%= listing.category === option.id ? 'selected' : '' %>><%= option.label %></option>
+                    <% } %>
+                </select>
+            </div>
+
             <!-- Location -->
             <div class="mb-3">
                 <label class="form-label">Location</label>

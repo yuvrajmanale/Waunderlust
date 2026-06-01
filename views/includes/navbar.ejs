@@ -9,9 +9,10 @@
         <a class="nav-link <%= currentPath === '/listings' ? 'active' : '' %>" href="/listings">Explore</a>
       </div>
       <div class="navbar-nav ms-auto gap-2 align-items-center">
-        <form class="d-flex w-100 search-box" role="search">
+        <form class="d-flex w-100 search-box" action="/listings" method="GET">
           <i class="fa-solid fa-magnifying-glass search-icon"></i>
-          <input class="form-control search-inp" type="search" placeholder="Search destinations" aria-label="Search destinations" />
+          <input class="form-control search-inp" name="search" type="search" value="<%= query.search || '' %>" placeholder="Search destinations" aria-label="Search destinations" />
+          <input type="hidden" name="category" value="<%= query.category || '' %>" />
           <button class="btn btn-search" type="submit">Search</button>
         </form>
       </div>

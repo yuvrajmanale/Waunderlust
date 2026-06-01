@@ -5,7 +5,7 @@ const express = require("express");
 const app = express();
 const mongoose = require("mongoose");
 const path = require("path");
-const port = 8080;
+const port = process.env.PORT || 8080;
 const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const ExpressError = require("./utils/ExpressError.js");
@@ -33,12 +33,12 @@ app.use(cors({ origin: process.env.CLIENT_ORIGIN || "http://localhost:5173", cre
 app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 
-
-const dbUrl = process.env.ATLASDB_URI;
+const dbUrl = process.env.ATLASDB_URI || "mongodb://127.0.0.1:27017/waunderlust";
+const sessionSecret = process.env.SECRET || "thisshouldbeabettersecret";
 const store = MongoStore.create({
   mongoUrl: dbUrl,
   crypto: {
-    secret: process.env.SECRET ,
+    secret: sessionSecret,
   },
    touchAfter: 24 * 3600 // time period in seconds
 });
@@ -49,7 +49,7 @@ store.on("error", () => {
 
 const sessionOptions = { 
   store,
-  secret: process.env.SECRET ,
+  secret: sessionSecret,
   resave: false,
   saveUninitialized: true,
   cookie: {
@@ -78,14 +78,14 @@ passport.deserializeUser(User.deserializeUser());
 /* ---------------- GLOBAL MIDDLEWARE ---------------- */
 app.use((req, res, next) => {
   res.locals.currUser = req.user;
+  res.locals.currentUser = req.user;
+  res.locals.pageTitle = "WanderLust";
   res.locals.success = req.flash("success");
   res.locals.error = req.flash("error");
+  res.locals.currentPath = req.path;
+  res.locals.query = req.query || {};
   next();
 });
-
-
-
-// const dbUrl = process.env.ATLASDB_URI;
 
 main()
   .then(() => {
@@ -103,51 +103,24 @@ async function main() {
 
 
 
-app.use((req, res, next) => {
-  res.locals.success = req.flash("success");
-  res.locals.error = req.flash("error");
-  res.locals.currentUser = req.user;
-  res.locals.currentPath = req.path;
-  next();
-});
-
-// app.get("/demouser", async (req, res) => {
- //   const fakeUser = new User({ username: "demouser", email: "demouser@example.com" });
- //   const registeredUser = await User.register(fakeUser, "demopassword");
-//   res.send(registeredUser);
-// });
-
-
+app.use("/api/auth", authApiRouter);
+app.use("/api/bookings", bookingsApiRouter);
+app.use("/api/listings", listingsApiRouter);
 app.use("/listings", listingsRouter);
 app.use("/listings/:id/reviews", reviewsRouter);
 app.use("/users", usersRouter);
 
-app.use("/api/auth", authApiRouter);
-app.use("/api/bookings", bookingsApiRouter);
-app.use("/api/listings", listingsApiRouter);
-
 app.use((req, res, next) => {
-  next(new ExpressError(404, "page not found"));
+  next(new ExpressError(404, "Page not found"));
 });
 
 app.use((err, req, res, next) => {
-  let { statusCode = 500, message = "Something went wrong" } = err;
-  res.status(statusCode).render("error.ejs", { message });
+  const { statusCode = 500, message = "Something went wrong" } = err;
+  res.status(statusCode).render("error.ejs", { message, pageTitle: `Error ${statusCode}` });
 });
 
-app.use((err, req, res, next) => {
-  let { statuscode, message } = err;
-  // res.render("error.ejs")
-  res.status(statuscode).send(message);
-});
-
-app.use((err, req, res, next) => {
-  let { statusCode = 500, message = "Something went wrong" } = err;
-  res.status(statusCode).render("error.ejs", { message });
-});
-
-app.listen(8080, () => {
-  console.log(`app is listening on port ${port}`);
+app.listen(port, () => {
+  console.log(`App is listening on port ${port}`);
 });
 
 

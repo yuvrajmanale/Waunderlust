@@ -8,101 +8,113 @@
               <h1 class="listings-hero__title">Find the perfect place for your next trip</h1>
               <p class="hero-copy">Explore curated homes, boutique stays, and handpicked getaways with clean design and easy browsing.</p>
             </div>
-            <div class="filters">
-            <div class="filter">
-                <div> <i class="fa-solid fa-fire"></i></div>
-                <p> Trending</p>
-            </div>
-            <div class="filter">
-                <div> <i class="fa-solid fa-bed"></i></div>
-                <p>Rooms</p>
-            </div>
-            <div class="filter">
-                <div> <i class="fa-solid fa-mountain-city"></i></div>
-                <p>Iconic Cities</p>
-            </div>
-            <div class="filter">
-                <div> <i class="fa-solid fa-mountain"></i></div>
-                <p>Mountains</p>
-            </div>
-            <div class="filter">
-                <div> <i class="fa-brands fa-fort-awesome"></i></div>
-                <p> Castles</p>
-            </div>
-            <div class="filter">
-                <div> <i class="fa-solid fa-person-swimming"></i></div>
-                <p>Amazing pools</p>
-            </div>
-            <div class="filter">
-                <div> <i class="fa-solid fa-campground"></i></div>
-                <p>Camping</p>
-            </div>
-            <div class="filter">
-                <div> <i class="fa-solid fa-cow"></i></div>
-                <p>Farms</p>
-            </div>
-            <div class="filter">
-                <div> <i class="fa-brands fa-galactic-republic"></i></div>
-                <p>Arctic</p>
-            </div>
-             <div class="filter">
-                <div> <i class="fa-solid fa-igloo"></i></div>
-                <p>Domes</p>
-            </div>
-            <div class="filter">
-                <div><i class="fa-solid fa-sailboat"></i></div>
-                <p>Boats</p>
-            </div>
-
-            <div class="tax-toggle">
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
-                    <label class="form-check-label" for="switchCheckDefault">Display total after Tax</label>
+            <div class="filters-panel">
+              <form action="/listings" method="GET" class="filters-form">
+                <div class="filter-row">
+                  <div class="form-floating flex-grow-1 me-3">
+                    <input name="search" value="<%= searchQuery %>" type="search" class="form-control" id="searchQuery" placeholder="Search by title or location" />
+                    <label for="searchQuery">Search listings</label>
+                  </div>
+                  <div class="form-floating me-3">
+                    <input name="priceMin" value="<%= priceMin %>" type="number" step="1" min="0" class="form-control" id="priceMin" placeholder="Min price" />
+                    <label for="priceMin">Min price</label>
+                  </div>
+                  <div class="form-floating me-3">
+                    <input name="priceMax" value="<%= priceMax %>" type="number" step="1" min="0" class="form-control" id="priceMax" placeholder="Max price" />
+                    <label for="priceMax">Max price</label>
+                  </div>
+                  <div class="form-floating me-3">
+                    <select name="sort" class="form-select" id="sortOrder">
+                      <option value="latest" <%= sortOrder === 'latest' ? 'selected' : '' %>>Latest</option>
+                      <option value="low-to-high" <%= sortOrder === 'low-to-high' ? 'selected' : '' %>>Price: Low to High</option>
+                      <option value="high-to-low" <%= sortOrder === 'high-to-low' ? 'selected' : '' %>>Price: High to Low</option>
+                    </select>
+                    <label for="sortOrder">Sort</label>
+                  </div>
+                  <button class="btn btn-airbnb px-4" type="submit">Apply</button>
+                  <a class="btn btn-outline-secondary ms-2" href="/listings">Clear</a>
                 </div>
+              </form>
 
-            </div>
-
-        </div>
-          </header>
-
-    <section class="listings-grid-wrapper">
-        <div class="listings-grid mt-3">
-            <% for(let listing of allListings) { %>
-                <article class="listing-item">
-                    <div class="card h-100 w-100 listing-card">
-                      <div class="card-img-container">
-                        <img src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb' %>"
-                          class="card-img-top listing-card-img" alt="<%= listing.title %>">
-                      </div>
-                      <div class="card-body listing-card-body">
-                        <h5 class="listing-title"><%= listing.title %></h5>
-                        <p class="listing-meta">₹<%= listing.price %> / night</p>
-                        <p class="listing-location"><%= listing.location %>, <%= listing.country %></p>
-                        <div class="listing-card-action">
-                          <a href="/listings/<%= listing._id %>" class="btn btn-airbnb">
-                            View Details
-                          </a>
-                        </div>
-                      </div>
-                    </div>
-                </article>
+              <div class="filters">
+                <% for (let option of categories) { %>
+                  <% const queryParams = [];
+                     if (searchQuery) queryParams.push(`search=${encodeURIComponent(searchQuery)}`);
+                     if (priceMin) queryParams.push(`priceMin=${encodeURIComponent(priceMin)}`);
+                     if (priceMax) queryParams.push(`priceMax=${encodeURIComponent(priceMax)}`);
+                     if (sortOrder) queryParams.push(`sort=${encodeURIComponent(sortOrder)}`);
+                     queryParams.push(`category=${encodeURIComponent(option.id)}`);
+                  %>
+                <a href="/listings?<%= queryParams.join('&') %>" class="filter <%= activeCategory === option.id ? 'active-category' : '' %>">
+                  <div><i class="fa-solid <%= option.icon %>"></i></div>
+                  <p><%= option.label %></p>
+                </a>
                 <% } %>
+              </div>
+            </div>
+          </header>
+    <section class="category-showcase">
+      <div class="section-header">
+        <h2>Browse by category</h2>
+        <p>Tap a category to filter stays by type instantly.</p>
+      </div>
+      <div class="category-grid">
+        <% for (let option of categories) { %>
+          <% const queryParams = [];
+             if (searchQuery) queryParams.push(`search=${encodeURIComponent(searchQuery)}`);
+             if (priceMin) queryParams.push(`priceMin=${encodeURIComponent(priceMin)}`);
+             if (priceMax) queryParams.push(`priceMax=${encodeURIComponent(priceMax)}`);
+             if (sortOrder) queryParams.push(`sort=${encodeURIComponent(sortOrder)}`);
+             queryParams.push(`category=${encodeURIComponent(option.id)}`);
+          %>
+          <a href="/listings?<%= queryParams.join('&') %>" class="category-card <%= activeCategory === option.id ? 'active-card' : '' %>">
+            <div class="category-icon"><i class="fa-solid <%= option.icon %>"></i></div>
+            <div>
+              <p class="category-label"><%= option.label %></p>
+            </div>
+          </a>
+        <% } %>
+      </div>
+    </section>
+    <section class="listings-grid-wrapper">
+      <div class="listings-meta">
+        <p class="text-muted mb-2"><%= allListings.length %> stays found</p>
+        <% if (activeCategory) { %>
+          <% const activeCat = categories.find((c) => c.id === activeCategory); %>
+          <p class="text-muted mb-2">Showing <strong><%= activeCat ? activeCat.label : activeCategory %></strong> stays</p>
+        <% } %>
+      </div>
+      <% if (!allListings.length) { %>
+        <div class="empty-state">
+          <h3>No listings match your search.</h3>
+          <p>Try another keyword, category, or adjust the price range.</p>
+          <a href="/listings" class="btn btn-airbnb mt-3">Reset filters</a>
         </div>
+      <% } else { %>
+        <div class="listings-grid mt-3">
+          <% for (let listing of allListings) { %>
+            <article class="listing-item">
+              <div class="card h-100 w-100 listing-card">
+                <div class="card-img-container">
+                  <img src="<%= listing.image?.url || 'https://images.unsplash.com/photo-1506744038136-46273834b3fb' %>"
+                    class="card-img-top listing-card-img" alt="<%= listing.title %>">
+                </div>
+                <div class="card-body listing-card-body">
+                  <span class="badge bg-light text-dark mb-2"><%= listing.category?.replace('-', ' ') || 'Room' %></span>
+                  <h5 class="listing-title"><%= listing.title %></h5>
+                  <p class="listing-meta">₹<%= listing.price %> / night</p>
+                  <p class="listing-location"><%= listing.location %>, <%= listing.country %></p>
+                  <div class="listing-card-action">
+                    <a href="/listings/<%= listing._id %>" class="btn btn-airbnb">
+                      View Details
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </article>
+          <% } %>
+        </div>
+      <% } %>
     </section>
   </div>
 </div>
-
-    <script>
-   let taxswitch = document.getElementById("switchCheckDefault");
-    taxswitch.addEventListener("click", () => {
-        let taxInfo = document.getElementsByClassName("tax-info");
-        for(info of taxInfo) {
-            if(info.style.display != "inline") {
-                info.style.display = "inline";
-            } else {
-                info.style.display = "none";
-            }
-        }
-    })
-
-    </script>

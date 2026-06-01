@@ -82,12 +82,27 @@ const Joi = require("joi");
 
 const listingSchema = Joi.object({
   listing: Joi.object({
-    title: Joi.string().required(),
-    description: Joi.string().required(),
-    location: Joi.string().required(),
-    country: Joi.string().required(),
-    price: Joi.number().required().min(0)
-  }).required()
+    title: Joi.string().trim().required(),
+    description: Joi.string().trim().required(),
+    location: Joi.string().trim().required(),
+    country: Joi.string().trim().required(),
+    category: Joi.string()
+      .valid(
+        "trending",
+        "rooms",
+        "city",
+        "mountains",
+        "castles",
+        "pools",
+        "camping",
+        "farms",
+        "arctic",
+        "domes",
+        "boats"
+      )
+      .default("rooms"),
+    price: Joi.number().required().min(0),
+  }).required(),
 });
 
 const reviewSchema = Joi.object({
